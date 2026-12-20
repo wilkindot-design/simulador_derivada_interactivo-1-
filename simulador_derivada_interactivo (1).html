@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador interactivo de la derivada</title>
+<style>
+body{margin:0;background:#f2f5fa;color:#17233b;font:16px Arial,sans-serif}main{max-width:1000px;margin:24px auto;padding:0 16px}
+header{background:#173b70;color:white;padding:24px;border-radius:14px}h1{margin:0 0 8px}
+.panel{background:white;padding:18px;border-radius:14px;margin-top:14px;box-shadow:0 3px 16px #173b7012}
+.controls{display:flex;gap:22px;align-items:center;flex-wrap:wrap}input{accent-color:#2563eb;width:min(420px,90vw)}
+select,button{padding:9px 12px;border-radius:8px;border:1px solid #cbd5e1;background:white;font-size:1rem}
+button{background:#1d4ed8;color:white;border:0;cursor:pointer;font-weight:bold}
+canvas{display:block;width:100%;height:auto;border:1px solid #dbe4f0;border-radius:10px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.metric{background:#eff6ff;padding:13px;border-radius:10px}.metric small{display:block;color:#475569;margin-bottom:6px}
+.metric strong{font-size:1.25rem;color:#1d4ed8}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;color:#475569;margin-top:10px}
+.key{display:inline-block;width:22px;height:4px;margin-right:5px;vertical-align:middle}
+footer{text-align:center;color:#64748b;font-size:.85rem;padding:16px}
+</style></head><body><main>
+<header><h1>Simulador interactivo de la derivada</h1><p>Explora la derivada como pendiente de la recta tangente y razón de cambio instantánea.</p></header>
+<section class="panel"><div class="controls">
+<div><label for="fn"><b>Selecciona una función:</b></label><br><br><select id="fn">
+<option value="sq">f(x) = x²</option><option value="cu">f(x) = x³</option><option value="li">f(x) = 2x + 1</option></select></div>
+<div style="flex:1;min-width:230px"><label for="a"><b>Mueve el punto:</b> <span id="av">1.00</span></label><br><br><input id="a" type="range" min="-3" max="3" step=".05" value="1"></div>
+<button id="reset">Reiniciar</button></div></section>
+<section class="panel"><h2>Gráfica y recta tangente</h2><canvas id="g" width="900" height="520"></canvas>
+<div class="legend"><span><i class="key" style="background:#2563eb"></i>Función</span><span><i class="key" style="background:#e05a35"></i>Recta tangente</span><span><i class="key" style="background:#0f766e"></i>Punto de tangencia</span></div></section>
+<section class="panel"><h2>Resultados en el punto seleccionado</h2><div class="metrics">
+<div class="metric"><small>Valor de x</small><strong id="xv"></strong></div><div class="metric"><small>f(x)</small><strong id="yv"></strong></div>
+<div class="metric"><small>Derivada f′(x)</small><strong id="dv"></strong></div><div class="metric"><small>Pendiente tangente</small><strong id="sv"></strong></div></div>
+<p id="meaning" aria-live="polite"></p></section>
+<section class="panel"><h2>¿Qué debes observar?</h2><ol>
+<li>Mueve el control para cambiar la posición del punto sobre la curva.</li><li>Observa cómo la recta tangente cambia su inclinación.</li>
+<li>Compara la pendiente de la recta con el valor de la derivada.</li><li>Prueba las tres funciones y compara sus comportamientos.</li></ol>
+<p><b>Idea clave:</b> f′(a) representa la pendiente de la recta tangente a la gráfica en x = a.</p></section>
+<footer>Recurso didáctico interactivo · Cálculo diferencial</footer></main>
+<script>
+const c=document.getElementById('g'),ctx=c.getContext('2d'),s=document.getElementById('a'),fn=document.getElementById('fn');
+const W=c.width,H=c.height,xmin=-3.5,xmax=3.5,ymin=-9,ymax=9;
+const X=x=>(x-xmin)/(xmax-xmin)*W,Y=y=>H-(y-ymin)/(ymax-ymin)*H,fmt=n=>n.toFixed(2);
+const defs={sq:{f:x=>x*x,d:x=>2*x,n:'x²'},cu:{f:x=>x*x*x,d:x=>3*x*x,n:'x³'},li:{f:x=>2*x+1,d:x=>2,n:'2x + 1'}};
+function draw(){let q=defs[fn.value],a=+s.value,fa=q.f(a),m=q.d(a);ctx.clearRect(0,0,W,H);
+ctx.strokeStyle='#e8edf5';ctx.lineWidth=1;
+for(let x=-3;x<=3;x++){ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),H);ctx.stroke()}
+for(let y=-8;y<=8;y+=2){ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(W,Y(y));ctx.stroke()}
+ctx.strokeStyle='#64748b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(0),0);ctx.lineTo(X(0),H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.stroke();
+ctx.fillStyle='#475569';ctx.font='14px Arial';for(let x=-3;x<=3;x++)ctx.fillText(x,X(x)-4,Y(0)+20);for(let y=-8;y<=8;y+=2)if(y)ctx.fillText(y,X(0)+8,Y(y)+5);
+ctx.beginPath();ctx.strokeStyle='#2563eb';ctx.lineWidth=4;let started=false;
+for(let px=0;px<=W;px+=2){let x=xmin+px/W*(xmax-xmin),y=q.f(x);if(y<ymin-2||y>ymax+2){started=false;continue}if(!started){ctx.moveTo(px,Y(y));started=true}else ctx.lineTo(px,Y(y))}ctx.stroke();
+let t=x=>fa+m*(x-a);ctx.beginPath();ctx.strokeStyle='#e05a35';ctx.lineWidth=3;ctx.setLineDash([10,6]);ctx.moveTo(X(xmin),Y(t(xmin)));ctx.lineTo(X(xmax),Y(t(xmax)));ctx.stroke();ctx.setLineDash([]);
+ctx.beginPath();ctx.fillStyle='#0f766e';ctx.arc(X(a),Y(fa),8,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
+ctx.fillStyle='#0f766e';ctx.font='bold 15px Arial';ctx.fillText('('+fmt(a)+', '+fmt(fa)+')',Math.min(X(a)+12,W-140),Math.max(Y(fa)-14,24));
+document.getElementById('av').textContent=fmt(a);document.getElementById('xv').textContent=fmt(a);document.getElementById('yv').textContent=fmt(fa);document.getElementById('dv').textContent=fmt(m);document.getElementById('sv').textContent=fmt(m);
+let sign=m>0?'positiva: la función está creciendo en ese punto.':m<0?'negativa: la función está decreciendo en ese punto.':'igual a cero: la tangente es horizontal en ese punto.';
+document.getElementById('meaning').innerHTML='Para <b>f(x) = '+q.n+'</b>, en x = '+fmt(a)+', f(x) = '+fmt(fa)+' y f′(x) = '+fmt(m)+'. La pendiente de la recta tangente es <b>'+fmt(m)+'</b>. Es '+sign}
+s.addEventListener('input',draw);fn.addEventListener('change',draw);document.getElementById('reset').addEventListener('click',()=>{s.value=1;fn.value='sq';draw()});draw();
+</script></body></html>
